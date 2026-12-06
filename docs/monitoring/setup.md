@@ -104,7 +104,7 @@ To deploy a monitoring stack, you need to set up the unified monitoring services
 >      - **Rule name**: `DockerServiceStopped`
 >      - **Expression (PromQL)**:
 >        ```promql
->        max by (host, container_label_com_docker_compose_project, container_label_com_docker_compose_service) (present_over_time(container_last_seen{container_label_com_docker_compose_service!="", name=~".*(guard|watcher|monitoring).*"}[1d])) unless on (host, container_label_com_docker_compose_project, container_label_com_docker_compose_service) max by (host, container_label_com_docker_compose_project, container_label_com_docker_compose_service) (present_over_time(container_last_seen{container_label_com_docker_compose_service!="", name=~".*(guard|watcher|monitoring).*"}[1m]))
+>        max by (host, container_label_com_docker_compose_project, container_label_com_docker_compose_service) (present_over_time(container_last_seen{container_label_com_docker_compose_service!="", name=~".*(guard|watcher|monitoring).*"}[1d])) unless on (host, container_label_com_docker_compose_project, container_label_com_docker_compose_service) max by (host, container_label_com_docker_compose_project, container_label_com_docker_compose_service) (present_over_time(container_last_seen{container_label_com_docker_compose_service!="", name=~".*(guard|watcher|monitoring).*"}[5m]))
 >        ```
 >      - **Alert condition**: `IS ABOVE 0`
 >      - **Evaluation group**: `docker-services` | **Pending period**: `0s`
