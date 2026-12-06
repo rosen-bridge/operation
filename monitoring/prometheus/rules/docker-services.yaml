@@ -14,14 +14,14 @@ groups:
             present_over_time(container_last_seen{
               container_label_com_docker_compose_service!="",
               name=~".*(guard|watcher|monitoring).*"
-            }[1m])
+            }[5m])
           )
         for: 0s
         labels:
           severity: critical
         annotations:
           summary: "Service {{ $labels.container_label_com_docker_compose_service }} appears stopped in {{ $labels.container_label_com_docker_compose_project }} project."
-          description: "No cAdvisor service metrics for more than a minute."
+          description: "No cAdvisor service metrics for more than 5 minutes."
           silence_matchers: "alertname%3DDockerServiceStopped&matcher=container_label_com_docker_compose_service%3D{{ $labels.container_label_com_docker_compose_service }}&matcher=container_label_com_docker_compose_project%3D{{ $labels.container_label_com_docker_compose_project }}"
 
       - alert: DockerServiceRestartLoop
