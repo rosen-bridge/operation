@@ -46,10 +46,9 @@ GUARD_IMAGE_VERSION= # Don't change it!
 UI_IMAGE_VERSION= # Don't change it!
 ```
 
-Set required permissions and create `thresholds.json` and `local.yaml` files in the `config` directory
+Set required permissions and create `local.yaml` file in the `config` directory
 
 ```shell
-touch config/thresholds.json
 touch config/local.yaml
 sudo chown -R 8080:8080 logs config
 ```
