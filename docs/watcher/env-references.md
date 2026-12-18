@@ -44,6 +44,12 @@ HANDSHAKE_RPC_USERNAME=
 
 HANDSHAKE_RPC_PASSWORD=
 
+DECRED_RPC_USERNAME=
+
+DECRED_RPC_PASSWORD=
+
+DECRED_RPC_CERT=
+
 WATCHER_HOST= # (default is 127.0.0.1 if no value is set)
 
 WATCHER_PORT= # (default is 3030 if no value is set)

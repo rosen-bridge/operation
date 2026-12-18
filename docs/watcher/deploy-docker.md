@@ -70,7 +70,7 @@ docker compose up -d # use `docker-compose up -d` for older versions of Docker
 ## Local Config
 
 To start your watcher, you should configure the local.yaml file.
-First, specify the target network you're watching. Currently, we support `ergo`, `cardano`, `bitcoin`, `ethereum`, `binance`, `doge` and `bitcoin-runes`:
+First, specify the target network you're watching. Currently, we support `ergo`, `cardano`, `bitcoin`, `ethereum`, `binance`, `doge`, `bitcoin-runes`, `firo`, `handshake` and `decred`:
 
 ```yaml
 network: ergo
@@ -788,6 +788,108 @@ handshake:
     password: <your second rpc instance password>
   initial:
     height: <latest handshake height>
+observation:
+  confirmation: 2
+```
+
+### Decred Config (Just for Decred watchers)
+
+If running a Decred watcher, configure it under the `decred` section as follows:
+
+1. **Connection configuration:** Decred watchers support two connection methods: `dcrdata` (native dcrdata REST API, compatible with both pure-Rust [`data.dcr.pw`](https://github.com/jzbz/data.dcr.pw) and Go `decred/dcrdata`) and `rpc` (self-hosted `dcrd` JSON-RPC; `--txindex` is **not** required). Both modes accept either a single object or an array of endpoints for automatic failover.
+
+- **Option A — `dcrdata` REST mode (no local `dcrd` required):**
+
+```yaml
+  type: dcrdata
+  dcrdata:
+    - url: https://data.dcr.pw
+      timeout: 15
+    - url: https://dcrdata.decred.org
+      timeout: 15
+```
+
+- **Option B — `dcrd` JSON-RPC mode (self-hosted node):**
+
+```yaml
+  type: rpc
+  rpc:
+    url: https://<your-dcrd-host>:9109
+    timeout: 15
+    username: <your rpc username>
+    password: <your rpc password>
+    cert: /app/services/watcher/config/rpc.cert
+```
+
+> Note: `dcrd` serves JSON-RPC over TLS with a self-signed certificate (`rpc.cert`) by default. Because the default `docker-compose.yaml` bind-mounts `./config/local.yaml` (to `/app/services/watcher/config/local.yml`) and `./logs/`, either add `- ./config/rpc.cert:/app/services/watcher/config/rpc.cert:ro` under `volumes:` in `docker-compose.yaml` (or `docker-compose.override.yaml`) or supply the inline PEM certificate contents directly via `cert` or `DECRED_RPC_CERT`.
+
+> NOTE: When using Docker with a single-endpoint `decred.rpc` object, `DECRED_RPC_USERNAME`, `DECRED_RPC_PASSWORD`, and `DECRED_RPC_CERT` environment variables are available for RPC authentication and TLS certificate configuration instead of placing them in `local.yaml` (when `decred.rpc` is configured as a multi-endpoint YAML array, define `username`, `password`, and `cert` per array entry in `local.yaml` and leave `DECRED_RPC_*` unset). See [env-references](env-references.md).
+
+2. **Initial Block Height:** Define the starting block height for observing and reporting events. Use the latest Decred block height:
+
+```yaml
+initial:
+  height: <latest decred height>
+```
+
+> Note: Find the latest Decred block height at [data.dcr.pw](https://data.dcr.pw/).
+
+> Note: Once the watcher begins scanning from the initial block, updating this setting will not change its behavior. To restart from an earlier block, remove volumes and update both the Ergo and Decred initial heights.
+
+3. **Observation Confirmation:** Set observation confirmations to match Decred's hybrid PoW/PoS approval schedule (recommended value is `2` vote-approved confirmations — 3 raw Decred blocks / ~15 minutes at 5 minutes/block):
+
+```yaml
+observation:
+  confirmation: 2
+```
+
+Example Decred watcher `local.yaml` using `dcrdata` with multi-endpoint failover:
+
+```yaml
+network: decred
+api:
+  apiKeyHash: <your api key hash>
+ergo:
+  type: node
+  initialHeight: <latest ergo height>
+  mnemonic: <your wallet mnemonic>
+  node:
+    url: https://example.node.com
+decred:
+  type: dcrdata
+  dcrdata:
+    - url: https://data.dcr.pw
+      timeout: 15
+    - url: https://dcrdata.decred.org
+      timeout: 15
+  initial:
+    height: <latest decred height>
+observation:
+  confirmation: 2
+```
+
+Example Decred watcher `local.yaml` using a self-hosted `dcrd` node over TLS JSON-RPC:
+
+```yaml
+network: decred
+api:
+  apiKeyHash: <your api key hash>
+ergo:
+  type: node
+  initialHeight: <latest ergo height>
+  mnemonic: <your wallet mnemonic>
+  node:
+    url: https://example.node.com
+decred:
+  type: rpc
+  rpc:
+    url: https://<your-dcrd-host>:9109
+    timeout: 15
+    username: <your rpc username>
+    password: <your rpc password>
+    cert: /app/services/watcher/config/rpc.cert
+  initial:
+    height: <latest decred height>
 observation:
   confirmation: 2
 ```

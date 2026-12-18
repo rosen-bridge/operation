@@ -619,6 +619,52 @@ handshake:
     -
 ```
 
+## Decred
+
+### Network
+
+Specify the Decred network backend. Set `chainNetwork` to `'dcrdata'` and configure `dcrdata.url` to point at either a self-hosted pure-Rust [`data.dcr.pw`](https://github.com/jzbz/data.dcr.pw) instance (single binary syncing directly over Decred P2P in ~25–35 GB with configurable `--api-rps` / `--broadcast-rps` flags and no `dcrd` or PostgreSQL dependency) or a Go `decred/dcrdata` instance exposing `/api/*` and `/insight/api/*`.
+
+```yaml
+decred:
+  chainNetwork: 'dcrdata' # 'dcrdata'
+  dcrdata:
+    url: 'https://data.dcr.pw'
+    timeout: 8
+    rps: 10 # request-per-second limit for dcrdata REST calls (set 0 to disable on a private node)
+```
+
+> **NOTE**: For production Guard deployments, run a dedicated self-hosted `data.dcr.pw` (with raised `--api-rps` and `--broadcast-rps` limits) or `dcrd --txindex` + Go `decred/dcrdata` instance rather than relying solely on a public rate-limited explorer.
+
+### Address Info
+
+Specify the Decred 33-byte compressed ECDSA secp256k1 `bankPublicKey` alongside its `tssChainCode` and `derivationPath` derived from the ECDSA key generation ceremony. Decred `Ds...` lock addresses are derived using `RIPEMD-160(BLAKE-256(pubkey))` with the mainnet `[0x07, 0x3f]` prefix and double-BLAKE-256 Base58Check (not Bitcoin SHA-256).
+
+```yaml
+decred:
+  bankPublicKey: 'GENERATED_PUBLIC_KEY'
+  tssChainCode: ''
+  derivationPath:
+    -
+```
+
+### Overall
+
+Example Decred Guard configuration:
+
+```yaml
+decred:
+  chainNetwork: 'dcrdata' # 'dcrdata'
+  dcrdata:
+    url: 'https://data.dcr.pw'
+    timeout: 8
+    rps: 10
+  bankPublicKey: 'GENERATED_PUBLIC_KEY'
+  tssChainCode: ''
+  derivationPath:
+    -
+```
+
 ## Reward
 
 Specify reward distribution configs. Ensure values with moderator. Config will be like this:
@@ -779,6 +825,12 @@ binance:
 doge:
   ...
 bitcoinRunes:
+  ...
+firo:
+  ...
+handshake:
+  ...
+decred:
   ...
 reward:
   ...
